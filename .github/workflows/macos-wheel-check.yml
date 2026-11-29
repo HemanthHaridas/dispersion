@@ -1,0 +1,46 @@
+name: macOS wheel check
+
+on:
+  push:
+    branches: [macos-wheel-check]
+
+jobs:
+  release-pypi-macos-x86:
+    name: Build wheels for macos
+    runs-on: macos-15-intel
+    steps:
+    - uses: fortran-lang/setup-fortran@v1
+      with:
+        compiler: gcc
+        version: latest
+    - uses: actions/checkout@v4
+    - name: Build wheels
+      uses: pypa/cibuildwheel@v2.21.0
+      env:
+        CIBW_BUILD: cp311-macosx_x86_64
+        CIBW_BUILD_VERBOSITY: "1"
+        # The gfortran runtime from setup-fortran on this runner (libgfortran,
+        # libquadmath) is built for macOS 15.0; delocate refuses to bundle it
+        # into a wheel tagged for an older target.
+        MACOSX_DEPLOYMENT_TARGET: "15.0"
+      with:
+        output-dir: mac-wheels
+
+  release-pypi-macos-arm64:
+    name: Build wheels for Apple M chips
+    runs-on: macos-14
+    steps:
+    - uses: fortran-lang/setup-fortran@v1
+      with:
+        compiler: gcc
+        version: latest
+    - uses: actions/checkout@v4
+    - name: Build wheels
+      uses: pypa/cibuildwheel@v2.21.0
+      env:
+        CIBW_BUILD: cp311-macosx_arm64
+        CIBW_BUILD_VERBOSITY: "1"
+        # Same for arm64: the gfortran runtime here is built for macOS 14.0.
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+      with:
+        output-dir: mac-wheels
